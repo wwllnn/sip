@@ -10,23 +10,41 @@ export class SupabaseService {
   /**
    * Optimized National Search
    */
-  async searchMenuItems(term: string, city: string) {
+  async searchMenuItems(term: any) {
+    const safeTerm = term ? String(term) : '';
+
     const { data, error } = await this.supabase
       .rpc('search_menu_items_rpc', { 
-        search_term: term || '', 
-        city_filter: (city && city.toLowerCase() === 'usa') ? '' : city 
-      });
+        search_term: safeTerm
+      })
+      .select('*, cafes(name)');
 
     if (error) throw error;
     return data;
   }
+
+  // --- NEW METHOD ADDED HERE ---
+  async searchUsers(term: any) {
+    const safeTerm = term ? String(term) : '';
+    
+    // Search both username and display_name using an OR filter
+    const { data, error } = await this.supabase
+      .from('profiles')
+      .select('*')
+      .or(`username.ilike.%${safeTerm}%,display_name.ilike.%${safeTerm}%`)
+      .limit(20);
+
+    if (error) throw error;
+    return data;
+  }
+  // -----------------------------
 
   async getTrendingItems() {
     const { data, error } = await this.supabase
       .from('menu_items')
       .select('*, cafes ( name )')
       .eq('is_trending', true)
-      .limit(4); // Changed from 10 to 4
+      .limit(4);
     if (error) throw error;
     return data;
   }
@@ -40,6 +58,32 @@ export class SupabaseService {
     if (error) throw error;
     return data;
   }
+
+  // --- NEW METHOD ADDED HERE ---
+  async getItemDetails(id: number) {
+    const { data, error } = await this.supabase
+      .from('menu_items')
+      .select(`
+        *,
+        cafes ( id, name ),
+        reviews (
+          *,
+          profiles ( username, display_name, avatar_url )
+        )
+      `)
+      .eq('id', id)
+      .single();
+      
+    if (error) throw error;
+    
+    // Sort reviews by newest first
+    if (data && data.reviews) {
+      data.reviews.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    }
+    
+    return data;
+  }
+  // -----------------------------
 
   async getUserProfile(username: string) {
     const { data: profile, error } = await this.supabase
@@ -109,24 +153,36 @@ export class SupabaseService {
     if (error) throw error;
   }
 
-  async getItemDetails(id: number) {
+    async getRecentReviews(limit: number = 10) {
     const { data, error } = await this.supabase
-      .from('menu_items')
+      .from('reviews')
       .select(`
-        *, 
-        cafes(*), 
-        reviews(*, profiles(username, display_name, avatar_url))
+        id,
+        rating,
+        caption,
+        created_at,
+        item_id,
+        price,
+        image_url,
+        menu_items (
+          name,
+          image_url,
+          cafes (
+            name
+          )
+        ),
+        profiles (
+          username,
+          avatar_url
+        )
       `)
-      .eq('id', id)
-      .single();
-      
-    if (error) throw error;
-    
-    // Sort reviews chronologically
-    if (data.reviews) {
-      data.reviews.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('Error fetching recent reviews:', error);
+      throw error;
     }
-    
     return data;
   }
 }
