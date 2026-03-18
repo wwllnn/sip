@@ -17,16 +17,9 @@ import {
   NavigationError 
 } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-
-// Service & Component Imports
 import { AuthService } from './services/auth.service';
 import { LoginModalComponent } from './components/login-modal/login-modal.component';
 
-/**
- * MAIN APP COMPONENT
- * Neo-Brutalist "Sip" Edition.
- * High-contrast layout with bold structural outlines and pink accents.
- */
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -37,10 +30,7 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
     FormsModule,
     LoginModalComponent
   ],
-  template: `
-    <!-- Load Fonts Globally (Includes VT323 for the retro timestamp) -->
-    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Courier+Prime:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-    
+  template: `    
     <div class="min-h-screen bg-[#FFF4F8] font-sans text-black flex flex-col selection:bg-black selection:text-white relative">
       
       <!-- GLOBAL LOADING BAR -->
@@ -66,7 +56,7 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
             </div>
             <div class="flex flex-col justify-center">
               <span class="font-black text-4xl tracking-tighter leading-[0.8] uppercase text-black">Sip</span>
-              <span class="text-[10px] font-black text-black mt-1 uppercase tracking-[0.2em] bg-[#FF499E] px-1 w-fit">National</span>
+              <span class="text-[10px] font-black text-black mt-1 uppercase tracking-[0.2em] bg-[#FF499E] px-1 w-fit">The Tea & Coffee Directory</span>
             </div>
           </a>
 
@@ -110,8 +100,8 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
                     <span class="text-xs font-black uppercase tracking-tighter text-black truncate max-w-[140px]">
                       {{ getDisplayName() }}
                     </span>
-                    <button (click)="handleLogout()" class="text-[9px] font-black text-stone-400 hover:text-red-500 transition-colors mt-1 uppercase tracking-widest border-b border-transparent hover:border-red-500">
-                      Archive Session
+                    <button (click)="handleLogout()" class="text-[9px] cursor-pointer font-black text-stone-400 hover:text-red-500 transition-colors mt-1 uppercase tracking-widest border-b border-transparent hover:border-red-500">
+                      Log out
                     </button>
                   </div>
                   
@@ -129,7 +119,7 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
               } 
               @else {
                 <button (click)="showLoginModal.set(true)" class="bg-black text-white border-2 border-black px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] shadow-[4px_4px_0px_0px_#FF499E] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
-                  Curator Access
+                  Sign In / Sign up
                 </button>
               }
 
@@ -155,7 +145,7 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
           <div class="flex flex-col gap-4">
             <span class="font-black tracking-tighter text-6xl uppercase leading-none">Sip</span>
             <p class="text-[10px] font-black uppercase tracking-[0.3em] text-[#FF499E] border-2 border-[#FF499E] px-3 py-1.5 w-fit">
-              The National Boba Registry
+              The Tea & Coffee Directory
             </p>
           </div>
           
@@ -193,8 +183,7 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
       100% { transform: scaleX(1); }
     }
     .animate-progress { animation: progress 1.5s infinite cubic-bezier(0.65, 0, 0.35, 1); }
-  `],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  `]
 })
 export class App implements OnInit {
   private router = inject(Router);

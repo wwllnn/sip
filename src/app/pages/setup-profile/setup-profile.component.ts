@@ -16,7 +16,7 @@ import { AuthService } from '../../services/auth.service';
         <div class="text-center mb-10">
           <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-400 block mb-3">Onboarding</span>
           <h1 class="text-3xl font-bold text-zinc-900 mb-2">Claim Your Handle</h1>
-          <p class="text-stone-500 italic text-sm">Choose a unique identity to start curating.</p>
+          <p class="text-stone-500 italic text-sm">Choose a unique identity to start sharing.</p>
         </div>
 
         <form (ngSubmit)="onSubmit()" class="flex flex-col gap-6">
@@ -45,7 +45,6 @@ import { AuthService } from '../../services/auth.service';
             }
           </div>
 
-          <!-- Submit -->
           <button 
             type="submit" 
             [disabled]="loading() || !username()" 
@@ -92,7 +91,7 @@ export class SetupProfileComponent {
     } catch (err: any) {
       console.error(err);
       
-      // Handle Unique Violation (Postgres Error 23505)
+      // Handle Unique Violation
       if (err.message?.includes('violates unique constraint') || err.code === '23505') {
         this.errorMessage.set('This username is already taken.');
       } else {

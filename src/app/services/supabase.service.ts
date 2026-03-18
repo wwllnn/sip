@@ -1,33 +1,94 @@
 import { Injectable } from '@angular/core';
 import { supabase } from '../supabase.client';
 
+export interface Cafe {
+  id: number;
+  name: string;
+  description?: string | null;
+  cover_image?: string | null;
+  menu_items?: MenuItem[] | null;
+}
+
+export interface MenuItem {
+  id: number;
+  name: string;
+  image_url: string | null;
+  price?: number | string | null; 
+  cafe_id?: number | null;
+  cafes?: Partial<Cafe> | null;
+  is_trending?: boolean | null;
+  average_rating?: number | null;
+  reviews?: Review[] | null;
+}
+
+export interface Profile {
+  id: string;
+  username: string;
+  display_name?: string | null;
+  avatar_url?: string | null;
+  bio?: string | null;
+  fav1?: Partial<MenuItem> | null;
+  fav2?: Partial<MenuItem> | null;
+  fav3?: Partial<MenuItem> | null;
+  follower_count?: number | null;
+  following_count?: number | null;
+}
+
+export interface Review {
+  id: number;
+  item_id: number;
+  user_id: string;
+  rating: number;
+  caption?: string | null;
+  price?: number | string | null; 
+  image_url?: string | null;
+  created_at: string;
+  menu_items?: Partial<MenuItem> | null;
+  profiles?: Partial<Profile> | null;
+  locations?: { city: string } | null;
+}
+
+export interface ReviewInput {
+  item_id: number;
+  user_id: string;
+  rating: number;
+  caption?: string | null;
+  price?: number | string | null; 
+  image_url?: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class SupabaseService {
   private supabase = supabase;
 
-  /**
-   * Optimized National Search
-   */
-  async searchMenuItems(term: any) {
+  async searchMenuItems(term: string | null | undefined): Promise<MenuItem[]> {
     const safeTerm = term ? String(term) : '';
 
     const { data, error } = await this.supabase
-      .rpc('search_menu_items_rpc', { 
-        search_term: safeTerm
-      })
-      .select('*, cafes(name)');
+      .from('menu_items')
+      .select(`
+        *,
+        cafes!inner (
+          id,
+          name
+        )
+      `)
+      .or(`name.ilike.%${safeTerm}%,cafes.name.ilike.%${safeTerm}%`);
 
-    if (error) throw error;
-    return data;
+    if (error) {
+      console.error('Search error:', error);
+      throw error;
+    }
+
+    return data as MenuItem[];
   }
 
-  // --- NEW METHOD ADDED HERE ---
-  async searchUsers(term: any) {
+  async searchUsers(term: string | null | undefined): Promise<Profile[]> {
     const safeTerm = term ? String(term) : '';
     
-    // Search both username and display_name using an OR filter
+    // Search both username and display_name using an OR filter 
     const { data, error } = await this.supabase
       .from('profiles')
       .select('*')
@@ -35,32 +96,30 @@ export class SupabaseService {
       .limit(20);
 
     if (error) throw error;
-    return data;
+    return data as Profile[];
   }
-  // -----------------------------
 
-  async getTrendingItems() {
+  async getTrendingItems(): Promise<MenuItem[]> {
     const { data, error } = await this.supabase
       .from('menu_items')
       .select('*, cafes ( name )')
       .eq('is_trending', true)
       .limit(4);
     if (error) throw error;
-    return data;
+    return data as MenuItem[];
   }
 
-  async getCafeDetails(id: number) {
+  async getCafeDetails(id: number): Promise<Cafe> {
     const { data, error } = await this.supabase
       .from('cafes')
       .select('*, menu_items (*)')
       .eq('id', id)
       .single();
     if (error) throw error;
-    return data;
+    return data as Cafe;
   }
 
-  // --- NEW METHOD ADDED HERE ---
-  async getItemDetails(id: number) {
+  async getItemDetails(id: number): Promise<MenuItem> {
     const { data, error } = await this.supabase
       .from('menu_items')
       .select(`
@@ -78,14 +137,13 @@ export class SupabaseService {
     
     // Sort reviews by newest first
     if (data && data.reviews) {
-      data.reviews.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      data.reviews.sort((a: Review, b: Review) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     }
     
-    return data;
+    return data as MenuItem;
   }
-  // -----------------------------
 
-  async getUserProfile(username: string) {
+  async getUserProfile(username: string): Promise<{ profile: Profile; reviews: Review[] }> {
     const { data: profile, error } = await this.supabase
       .from('profiles')
       .select(`
@@ -106,7 +164,10 @@ export class SupabaseService {
       .order('created_at', { ascending: false });
     
     if (reviewError) throw reviewError;
-    return { profile, reviews };
+    return { 
+      profile: profile as Profile, 
+      reviews: reviews as Review[] 
+    };
   }
   
   async uploadAvatar(file: File): Promise<string> {
@@ -126,7 +187,7 @@ export class SupabaseService {
 
     return data.publicUrl;
   }
-
+ 
   async uploadReviewPhoto(file: File): Promise<string | null> {
     if (!file) return null;
     const fileExt = file.name.split('.').pop();
@@ -146,14 +207,99 @@ export class SupabaseService {
     return data.publicUrl;
   }
 
-  async createReview(review: any) {
+  async createReview(review: ReviewInput): Promise<void> {
+    const insertPayload = {
+      ...review,
+      price: review.price ? Number(review.price) : null
+    };
+
     const { error } = await this.supabase
       .from('reviews')
-      .insert(review);
+      .insert(insertPayload);
+      
     if (error) throw error;
   }
 
-    async getRecentReviews(limit: number = 10) {
+  async deleteReview(reviewId: number): Promise<void> {
+    const { error } = await this.supabase
+      .from('reviews')
+      .delete()
+      .eq('id', reviewId);
+    if (error) throw error;
+  }
+
+  async checkFollowStatus(followerId: string, followingId: string): Promise<boolean> {
+    const { data, error } = await this.supabase
+      .from('follows')
+      .select('*')
+      .eq('follower_id', followerId)
+      .eq('following_id', followingId)
+      .maybeSingle();
+    if (error) throw error;
+    return !!data;
+  }
+
+  async followUser(followerId: string, followingId: string): Promise<void> {
+    const { error } = await this.supabase.from('follows').insert({
+      follower_id: followerId,
+      following_id: followingId
+    });
+    if (error) throw error;
+  }
+
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    const { error } = await this.supabase.from('follows').delete()
+      .eq('follower_id', followerId)
+      .eq('following_id', followingId);
+    if (error) throw error;
+  }
+
+  async searchFavorites(term: string): Promise<MenuItem[]> {
+    const lowerTerm = term.toLowerCase();
+    const words = lowerTerm.split(/\s+/).filter(w => w.length > 1);
+    if (words.length === 0) return [];
+
+    const firstWord = words[0];
+    const lastWord = words[words.length - 1];
+
+    const queries = [
+      this.supabase.from('menu_items').select('id, name, image_url, cafes!inner(name)').ilike('name', `%${firstWord}%`).limit(20),
+      this.supabase.from('menu_items').select('id, name, image_url, cafes!inner(name)').ilike('cafes.name', `%${firstWord}%`).limit(20)
+    ];
+
+    if (words.length > 1 && firstWord !== lastWord) {
+      queries.push(this.supabase.from('menu_items').select('id, name, image_url, cafes!inner(name)').ilike('name', `%${lastWord}%`).limit(20));
+      queries.push(this.supabase.from('menu_items').select('id, name, image_url, cafes!inner(name)').ilike('cafes.name', `%${lastWord}%`).limit(20));
+    }
+
+    const results = await Promise.all(queries);
+    
+    const uniqueMap = new Map<number, MenuItem>();
+    results.forEach(res => {
+      if (res.data) {
+        (res.data as MenuItem[]).forEach(item => uniqueMap.set(item.id, item));
+      }
+    });
+
+    const candidates = Array.from(uniqueMap.values()).map(item => {
+      const cafeName = item.cafes?.name || '';
+      const fullString = `${cafeName} ${item.name}`.toLowerCase();
+      
+      let score = 0;
+      words.forEach(w => { if (fullString.includes(w)) score += 1; });
+      if (fullString.includes(lowerTerm)) score += 5;
+      
+      return { item, score };
+    });
+
+    return candidates
+      .filter(c => c.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(c => c.item)
+      .slice(0, 10);
+  }
+
+  async getRecentReviews(limit: number = 5, offset: number = 0): Promise<Review[]> {
     const { data, error } = await this.supabase
       .from('reviews')
       .select(`
@@ -162,27 +308,84 @@ export class SupabaseService {
         caption,
         created_at,
         item_id,
-        price,
-        image_url,
+        price,        
+        image_url,    
         menu_items (
           name,
-          image_url,
+          image_url,  
+          price,      
+          cafe_id,
           cafes (
+            id,
             name
           )
         ),
         profiles (
           username,
+          display_name,
           avatar_url
         )
       `)
       .order('created_at', { ascending: false })
-      .limit(limit);
+      .range(offset, offset + limit - 1);
 
     if (error) {
-      console.error('Error fetching recent reviews:', error);
+      console.error('Supabase Query Error:', error);
       throw error;
     }
-    return data;
+    return data as Review[];
+  }
+
+  async getFollowingReviews(userId: string, limit: number = 5, offset: number = 0): Promise<Review[]> {
+    // Get IDs of followed
+    const { data: follows, error: followError } = await this.supabase
+      .from('follows')
+      .select('following_id')
+      .eq('follower_id', userId);
+
+    if (followError) throw followError;
+
+    if (!follows || follows.length === 0) {
+      return [];
+    }
+
+    const followingIds = follows.map(f => f.following_id);
+
+    // Fetch reviews
+    const { data, error } = await this.supabase
+      .from('reviews')
+      .select(`
+        id,
+        rating,
+        caption,
+        created_at,
+        item_id,
+        price,        
+        image_url,    
+        menu_items (
+          name,
+          image_url,  
+          price,      
+          cafe_id,
+          cafes (
+            id,
+            name
+          )
+        ),
+        profiles (
+          username,
+          display_name,
+          avatar_url
+        )
+      `)
+      .in('user_id', followingIds)
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) {
+      console.error('Supabase Query Error:', error);
+      throw error;
+    }
+    return data as Review[];
   }
 }

@@ -28,9 +28,6 @@ interface Review {
   standalone: true,
   imports: [CommonModule, RouterLink, FormsModule, FallbackImageDirective, ReviewCardComponent],
   template: `
-    <!-- Fonts: Patrick Hand (Handwriting), Courier Prime (Receipt), VT323 (Retro Digital Timestamp) -->
-    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Courier+Prime:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-
     <div class="min-h-screen bg-[#F2F0E9] text-black font-sans selection:bg-[#FBCFE8] selection:text-black pb-24 bulletin-board relative overflow-x-hidden">
       
       <!-- REVIEW MODAL -->
@@ -137,7 +134,9 @@ interface Review {
         <!-- Breadcrumbs -->
         <div class="flex items-center gap-2 mb-8 pl-1">
           <div class="bg-white px-5 py-2 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] text-[10px] font-black uppercase tracking-widest">
-            <a [routerLink]="['/']" class="hover:text-stone-500 transition-colors">Archive</a>
+            <a [routerLink]="item()?.cafe_id ? ['/cafe', item()?.cafe_id] : ['/']" class="hover:text-[#FF499E] transition-colors">
+              ← {{ item()?.cafes?.name || 'Archive' }}
+            </a>
             <span class="mx-3 opacity-30">/</span>
             <span>Record Detail</span>
           </div>
@@ -204,14 +203,14 @@ interface Review {
           <div class="px-1 max-w-4xl mx-auto">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 border-b-4 border-black pb-6">
               <div class="flex items-center gap-4">
-                <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none">Curator Notes</h2>
+                <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none">Latest Reviews</h2>
                 <span class="text-[10px] font-black text-white bg-black border-2 border-black px-3 py-1 uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
                   {{ itemData.total_reviews }} Entries
                 </span>
               </div>
               
               <button (click)="openReviewModal()" class="bg-white border-4 border-black px-6 py-2.5 text-xs font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">
-                + Append Record
+                + Add review
               </button>
             </div>
 
@@ -284,8 +283,7 @@ interface Review {
     .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  `],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  `]
 })
 export class ItemComponent implements OnInit {
   private route = inject(ActivatedRoute);

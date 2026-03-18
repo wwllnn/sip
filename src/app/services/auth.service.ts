@@ -13,7 +13,7 @@ export class AuthService {
   currentUser = signal<User | null>(null);
   profile = signal<any>(null);
   
-  // CRITICAL: Tells the app when the Local Storage session has been recovered
+  // Tracks whether the initial session restoration has completed
   initialized = signal(false);
   private initPromise: Promise<void>;
 
@@ -22,7 +22,7 @@ export class AuthService {
   }
 
   private async setupAuth() {
-    // 1. Recover session from Local Storage
+    // Recover session from Local Storage
     try {
       const { data } = await this.supabase.auth.getSession();
       const sessionUser = data.session?.user ?? null;
@@ -37,7 +37,7 @@ export class AuthService {
       this.initialized.set(true);
     }
 
-    // 2. Listen for future changes (login, logout, token refresh)
+    // Listen for future changes (login, logout, token refresh)
     this.supabase.auth.onAuthStateChange(async (event, session) => {
       // Ignore initial event to avoid double-fetching
       if (event === 'INITIAL_SESSION' || (event === 'SIGNED_IN' && !this.initialized())) return;
@@ -54,19 +54,19 @@ export class AuthService {
     });
   }
 
-  /**
-   * Helper: Components call this to wait for auth to be ready
-   */
+  // Ensures that the app waits for the initial session recovery before proceeding
   async ensureSessionRestored() {
     await this.initPromise;
   }
 
+  // Sign in with email and password
   async signInWithPassword(email: string, password: string) {
     const { data, error } = await this.supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;
   }
 
+  // Sign up with email, password, and username
   async signUp(email: string, password: string, username: string) {
     const { data, error } = await this.supabase.auth.signUp({
       email,
@@ -77,11 +77,13 @@ export class AuthService {
     return data;
   }
 
+  // Logs out the user and redirects to home
   async signOut() {
     await this.supabase.auth.signOut();
     this.router.navigate(['/']);
   }
 
+  // Updates the user's profile information
   async updateProfile(updates: { 
     username?: string; 
     display_name?: string; 
@@ -105,6 +107,7 @@ export class AuthService {
     await this.fetchProfile(user.id);
   }
 
+  // Fetches the user's profile and updates the signal
   private async fetchProfile(userId: string) {
     const { data } = await this.supabase
       .from('profiles')
@@ -112,5 +115,19 @@ export class AuthService {
       .eq('id', userId)
       .single();
     if (data) this.profile.set(data);
+  }
+
+  // Sends the reset email to the user
+  async resetPassword(email: string) {
+    const { error } = await this.supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/update-password`,
+    });
+    if (error) throw error;
+  }
+
+  // Updates the password 
+  async updatePassword(password: string) {
+    const { error } = await this.supabase.auth.updateUser({ password });
+    if (error) throw error;
   }
 }

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 // Service & Client Imports
-import { SupabaseService } from '../../services/supabase.service';
+import { SupabaseService, Review } from '../../services/supabase.service';
 import { AuthService } from '../../services/auth.service';
 import { supabase } from '../../supabase.client';
 import { FallbackImageDirective } from '../../directives/fallback-image.directive';
@@ -30,21 +30,6 @@ interface Profile {
   fav1?: FavoriteItem;
   fav2?: FavoriteItem;
   fav3?: FavoriteItem;
-}
-
-interface Review {
-  id: number;
-  item_id: number;
-  rating: number;
-  caption: string;
-  created_at: string;
-  locations?: { city: string };
-  user_id?: string;
-  menu_items: {
-    name: string;
-    image_url: string;
-    cafes: { name: string; }
-  };
 }
 
 interface ProfileData {
@@ -211,11 +196,11 @@ interface ProfileData {
                 </div>
               </div>
 
-              <!-- Obsessions Sidebar -->
+              <!-- Fsavorites Sidebar -->
               <div class="lg:w-2/5 flex flex-col gap-5">
                 <div class="bg-black text-white p-6 sm:p-8 border-4 border-black shadow-[6px_6px_0px_0px_rgba(15,23,42,0.1)] relative flex flex-col h-full rotate-[0.5deg]">
                   <div class="flex items-center justify-between mb-6 border-b border-white/20 pb-3">
-                    <h3 class="text-2xl font-black uppercase tracking-tighter">Obsessions</h3>
+                    <h3 class="text-2xl font-black uppercase tracking-tighter">Favorites</h3>
                     @if (isOwnProfile()) {
                       <button (click)="showEditFavsModal.set(true)" class="text-[9px] font-black uppercase border-b border-white hover:text-stone-300 transition-colors tracking-widest">Update</button>
                     }
@@ -247,10 +232,10 @@ interface ProfileData {
             </div>
           </header>
 
-          <!-- TASTING RECORDS FEED -->
+          <!-- FEED -->
           <div class="mb-20 px-2 max-w-5xl mx-auto">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-4 border-black pb-4 mb-10 relative">
-              <h2 class="text-3xl font-black uppercase tracking-tighter text-black">National Records</h2>
+              <h2 class="text-3xl font-black uppercase tracking-tighter text-black">Reviews</h2>
               
               <!-- Sort Controls -->
               <div class="flex items-center bg-white border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.1)] px-4 py-1.5 shrink-0">
@@ -267,7 +252,7 @@ interface ProfileData {
               </div>
             </div>
 
-            <!-- GRID: 2 columns to match the home/item aesthetic utilizing ReviewCardComponent -->
+            <!-- GRID: 2 columns -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
               @for (review of sortedReviews(); track review.id) {
                 <app-review-card 
@@ -283,8 +268,8 @@ interface ProfileData {
             
             @if (!user.reviews || user.reviews?.length === 0) {
               <div class="py-20 text-center bg-white border-4 border-black border-dashed shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] max-w-2xl mx-auto">
-                <span class="text-5xl block mb-4 leading-none uppercase font-black opacity-10">Registry Empty</span>
-                <p class="text-lg text-black font-bold uppercase tracking-tight mb-6">No records found in this archive.</p>
+                <span class="text-5xl block mb-4 leading-none uppercase font-black opacity-10">Feed Empty</span>
+                <p class="text-lg text-black font-bold uppercase tracking-tight mb-6">No records found.</p>
                 @if (isOwnProfile()) {
                   <button class="px-6 py-2.5 bg-black text-white text-[10px] font-black uppercase tracking-widest border-2 border-black hover:bg-[#FAF9F6] hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" routerLink="/">
                     Begin Curating
@@ -299,7 +284,7 @@ interface ProfileData {
         @if (!loading() && !userData()) {
           <div class="h-[60vh] flex flex-col items-center justify-center text-center p-6">
             <h2 class="text-3xl font-black uppercase tracking-tighter mb-4">Void Entry</h2>
-            <p class="text-stone-500 italic mb-8">The requested archive could not be located.</p>
+            <p class="text-stone-500 italic mb-8">The requested review could not be located.</p>
             <a routerLink="/" class="px-6 py-2 bg-black text-white text-[9px] font-black uppercase tracking-widest border-2 border-black hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">Return to Feed</a>
           </div>
         }

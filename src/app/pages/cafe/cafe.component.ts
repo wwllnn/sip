@@ -1,12 +1,12 @@
-import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../services/supabase.service';
 import { AuthService } from '../../services/auth.service';
 import { FallbackImageDirective } from '../../directives/fallback-image.directive';
+import { ItemCardComponent } from '../../components/item-card/item-card.component';
 
-// --- Type Definitions ---
 interface MenuItem {
   id: number;
   name: string;
@@ -24,15 +24,10 @@ interface Cafe {
   menu_items: MenuItem[];
 }
 
-/**
- * CAFE COMPONENT
- * Light Beige Bulletin Board Aesthetic.
- * Features square imagery, full text visibility for names/tags, high-density records, and View Transitions.
- */
 @Component({
   selector: 'app-cafe',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, FallbackImageDirective],
+  imports: [CommonModule, RouterLink, FormsModule, FallbackImageDirective, ItemCardComponent],
   template: `
     <div class="min-h-screen bg-[#F2F0E9] text-black font-sans selection:bg-[#FBCFE8] selection:text-black pb-16 bulletin-board relative overflow-x-hidden">
       
@@ -88,7 +83,7 @@ interface Cafe {
                   National Index
                 </div>
                 <div class="flex items-center gap-2 bg-yellow-400 px-4 py-2 border-2 border-black text-[10px] font-black text-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">
-                   Verified Brand
+                    Verified Brand
                 </div>
               </div>
             </div>
@@ -127,61 +122,14 @@ interface Cafe {
               </div>
             </div>
 
-            <!-- MENU GRID: 4 Columns, Square Imagery, High Density -->
+            <!-- MENU GRID: 4 Columns-->
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
-              
               @for (item of sortedMenuItems(); track item.id; let i = $index) {
-                <a 
-                  [routerLink]="['/item', item.id]" 
-                  [style.view-transition-name]="'menuitem-' + item.id"
-                  class="group flex flex-col cursor-pointer bg-white p-4 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-300 relative"
-                >
-                  <!-- Silver Pin -->
-                  <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 text-stone-300 drop-shadow-sm z-30 opacity-70">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>
-                  </div>
-                  
-                  <!-- Square Imagery aspect-square -->
-                  <div class="relative aspect-square border-2 border-black overflow-hidden bg-stone-50 mb-4">
-                    <img [src]="item.image_url" appFallback [alt]="item.name" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                    
-                    <!-- Scorecard Rating Stamp -->
-                    @if (item.total_reviews > 0) {
-                      <div class="absolute top-0 right-0 bg-black text-[#FBCFE8] px-3 py-2 border-l-2 border-b-2 border-black flex items-center justify-center z-20">
-                        <span class="text-2xl font-black leading-none">{{ item.average_rating }}</span>
-                        <span class="text-[8px] font-black uppercase self-end ml-0.5 pb-0.5 opacity-60">/5</span>
-                      </div>
-                    } @else {
-                      <div class="absolute top-0 right-0 bg-black text-white px-2 py-1.5 border-l-2 border-b-2 border-black flex items-center justify-center z-20">
-                        <span class="text-[8px] font-black uppercase tracking-widest">NEW</span>
-                      </div>
-                    }
-                  </div>
-
-                  <!-- Details (No truncation, tight spacing) -->
-                  <div class="flex flex-col flex-grow px-0.5">
-                    <h3 class="text-xl font-black uppercase tracking-tight leading-[1.05] mb-2 group-hover:text-stone-500 transition-colors">
-                      {{ item.name }}
-                    </h3>
-                    
-                    <!-- All Tags (Wrapped & Visible) -->
-                    <div class="flex flex-wrap gap-1.5 mb-4">
-                      @for (tag of item.tags; track tag) {
-                        <span class="text-[8px] font-black uppercase tracking-[0.1em] text-stone-500 border border-stone-200 px-1.5 py-0.5 bg-stone-50">
-                          #{{ tag }}
-                        </span>
-                      }
-                    </div>
-
-                    <div class="mt-auto pt-3 border-t-2 border-black border-dashed flex items-center justify-between">
-                       <span class="text-[9px] font-black uppercase tracking-[0.2em] text-stone-400">
-                         {{ item.total_reviews }} Notes
-                       </span>
-                       <span class="text-xl font-black leading-none group-hover:translate-x-1.5 transition-transform">→</span>
-                    </div>
-                  </div>
-                  
-                </a>
+                <app-item-card 
+                  [item]="item" 
+                  [fallbackCafeName]="cafeData.name"
+                  [style.view-transition-name]="'menuitem-' + item.id">
+                </app-item-card>
               }
             </div>
 
@@ -219,15 +167,14 @@ interface Cafe {
       to { opacity: 1; transform: translateY(0); } 
     }
     .animate-fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  `],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  `]
 })
 export class CafeComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private supabaseService = inject(SupabaseService);
   public auth = inject(AuthService);
   
-  // 1. Inject ChangeDetectorRef for transitions
+  // Inject ChangeDetectorRef for transitions
   private cdr = inject(ChangeDetectorRef);
 
   cafe = signal<Cafe | null>(null);
@@ -282,7 +229,7 @@ export class CafeComponent implements OnInit {
     });
   }
 
-  // 2. Add View Transitions Hook
+  // Add View Transitions Hook
   onSortChange(newSort: 'rating' | 'alphabetical') {
     if (!(document as any).startViewTransition) {
       this.sortBy.set(newSort);

@@ -28,6 +28,10 @@ export const routes: Routes = [
     canActivate: [authReadyGuard]
   },
   { 
+    path: 'update-password', 
+    loadComponent: () => import('./pages/update-password/update-password.component').then(c => c.UpdatePasswordComponent) 
+  },
+  { 
     path: '**', 
     redirectTo: '' 
   },

@@ -8,83 +8,109 @@ import { AuthService } from '../../services/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="fixed inset-0 z-[100] flex items-center justify-center px-4 font-noto">
+    <div class="fixed inset-0 z-[100] flex items-center justify-center px-4 font-sans">
       
       <!-- Backdrop -->
-      <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm transition-opacity" (click)="close.emit()"></div>
+      <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-sm transition-opacity" (click)="close.emit()"></div>
 
       <!-- Modal Card -->
-      <div class="relative bg-[#FCFAF7] w-full max-w-md p-10 shadow-2xl rounded-sm border border-stone-200 animate-slide-up">
+      <div class="relative bg-white w-full max-w-md p-8 sm:p-10 shadow-[15px_15px_0px_0px_rgba(0,0,0,1)] border-4 border-black animate-slide-up rotate-[-1deg]">
         
-        <button (click)="close.emit()" class="absolute top-6 right-6 text-stone-400 hover:text-zinc-900 transition-colors">
-          <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+        <!-- Top Tape Decor -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-8 bg-black/10 border-2 border-black border-dashed rotate-2 z-[-1]"></div>
+
+        <!-- Chunky Close Button -->
+        <button (click)="close.emit()" class="absolute -top-4 -right-4 bg-[#FF499E] text-black border-4 border-black w-12 h-12 flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all z-10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
 
         <!-- STATE: SUCCESS -->
         @if (viewState() === 'success') {
-          <div class="text-center py-8">
-            <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+          <div class="text-center py-6 animate-fade-in">
+            <div class="w-20 h-20 bg-[#FF499E] text-black border-4 border-black rounded-full flex items-center justify-center mx-auto mb-8 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
             </div>
-            <h3 class="text-2xl font-bold text-zinc-900 mb-2">Check your inbox</h3>
-            <p class="text-stone-500 italic mb-8">We've sent a magic link to <span class="font-semibold text-zinc-900">{{ email() }}</span>.</p>
-            <button (click)="close.emit()" class="text-[10px] font-bold uppercase tracking-widest border-b border-zinc-900 pb-1 hover:text-stone-500 hover:border-stone-500 transition-colors">Close Window</button>
+            <h3 class="text-3xl font-black uppercase tracking-tighter text-black mb-3">Transmission Sent</h3>
+            <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-10 leading-relaxed">
+              {{ isRecovery() ? 'Recovery link dispatched to' : 'Access link dispatched to' }} <br>
+              <span class="text-black bg-[#FBCFE8] px-2 py-1 inline-block mt-3 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rotate-1">{{ email() }}</span>
+            </p>
+            <button (click)="close.emit()" class="w-full bg-black text-white py-4 text-[10px] font-black uppercase tracking-[0.2em] border-4 border-black hover:bg-[#FF499E] hover:text-black transition-colors shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+              Acknowledge
+            </button>
           </div>
         }
 
         <!-- STATE: FORM -->
         @else {
-          <div class="text-center mb-8">
-            <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-400 block mb-3">
-              {{ isSignUp() ? 'Join the Registry' : 'Curator Access' }}
+          <div class="text-center mb-10 mt-2">
+            <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none mb-2">
+              {{ isRecovery() ? 'System Recovery' : (isSignUp() ? 'Join Registry' : 'System Access') }}
+            </h2>
+            <span class="text-[10px] font-black uppercase tracking-[0.3em] text-stone-400 bg-stone-100 border-2 border-stone-200 px-3 py-1 inline-block shadow-sm">
+              {{ isRecovery() ? 'Reset Passcode' : (isSignUp() ? 'Establish Identity' : 'Curator Authentication') }}
             </span>
-            <h2 class="text-3xl font-bold text-zinc-900">{{ isSignUp() ? 'Create Account' : 'Sign In' }}</h2>
           </div>
 
-          <form (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+          <form (ngSubmit)="onSubmit()" class="flex flex-col gap-6">
             
             <!-- Email Input -->
-            <div class="flex flex-col gap-1.5 text-left">
-              <label class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Email Address</label>
-              <input type="email" [(ngModel)]="email" name="email" required placeholder="editor@bobaspot.com" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-400 focus:bg-white transition-all placeholder-stone-300 rounded-sm">
+            <div class="flex flex-col gap-2 text-left">
+              <label class="text-[10px] font-black uppercase tracking-widest text-black">Email Address</label>
+              <input type="email" [(ngModel)]="email" name="email" required placeholder="editor@bobaspot.com" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border-4 border-black px-4 py-3.5 text-sm font-bold outline-none focus:bg-[#FBCFE8] transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] placeholder-stone-400 disabled:opacity-50">
             </div>
 
             <!-- Username Input (Only for Sign Up) -->
-            @if (isSignUp()) {
-              <div class="flex flex-col gap-1.5 text-left animate-slide-up">
-                <label class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Choose Handle</label>
-                <div class="relative">
-                  <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm">@</span>
-                  <input type="text" [(ngModel)]="username" name="username" required placeholder="bobalover99" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border border-stone-200 pl-8 pr-4 py-3 text-sm outline-none focus:border-stone-400 focus:bg-white transition-all placeholder-stone-300 rounded-sm">
+            @if (isSignUp() && !isRecovery()) {
+              <div class="flex flex-col gap-2 text-left animate-slide-up">
+                <label class="text-[10px] font-black uppercase tracking-widest text-black">Curator Handle</label>
+                <div class="relative flex shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                  <span class="bg-black text-white border-4 border-black border-r-0 px-4 py-3.5 text-sm font-black flex items-center justify-center">@</span>
+                  <input type="text" [(ngModel)]="username" name="username" required placeholder="bobalover99" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border-4 border-black px-4 py-3.5 text-sm font-bold outline-none focus:bg-[#FBCFE8] transition-colors placeholder-stone-400 disabled:opacity-50">
                 </div>
               </div>
             }
 
-            <!-- Password Input -->
-            <div class="flex flex-col gap-1.5 text-left">
-              <label class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Password</label>
-              <input type="password" [(ngModel)]="password" name="password" required minlength="6" placeholder="••••••••" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-400 focus:bg-white transition-all placeholder-stone-300 rounded-sm">
-            </div>
+            <!-- Password Input (Hidden in Recovery Mode) -->
+            @if (!isRecovery()) {
+              <div class="flex flex-col gap-2 text-left animate-slide-up">
+                <div class="flex justify-between items-end">
+                  <label class="text-[10px] font-black uppercase tracking-widest text-black">Passcode</label>
+                  @if (!isSignUp()) {
+                    <button type="button" (click)="toggleRecovery()" class="text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-[#FF499E] transition-colors">Forgot Passcode?</button>
+                  }
+                </div>
+                <input type="password" [(ngModel)]="password" name="password" required minlength="6" placeholder="••••••••" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border-4 border-black px-4 py-3.5 text-sm font-bold tracking-[0.2em] outline-none focus:bg-[#FBCFE8] transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] placeholder-stone-400 disabled:opacity-50">
+              </div>
+            }
 
             @if (errorMessage()) {
-              <div class="p-3 bg-red-50 border border-red-100 text-red-600 text-xs italic text-center">{{ errorMessage() }}</div>
+              <div class="p-3 bg-red-500 text-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-[10px] font-black uppercase tracking-widest text-center mt-2 animate-slide-up rotate-1">
+                {{ errorMessage() }}
+              </div>
             }
 
             <!-- Submit Button -->
-            <button type="submit" [disabled]="viewState() === 'loading'" class="w-full bg-zinc-900 text-white py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 shadow-lg mt-2">
+            <button type="submit" [disabled]="viewState() === 'loading'" class="w-full bg-black text-white py-4 mt-4 text-[11px] font-black uppercase tracking-[0.2em] border-4 border-black hover:bg-[#FF499E] hover:text-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-3 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]">
               @if (viewState() === 'loading') {
-                <span class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                <span class="w-4 h-4 border-4 border-black border-t-white rounded-full animate-spin"></span>
                 <span>Processing...</span>
               } @else {
-                <span>{{ isSignUp() ? 'Create Account' : 'Sign In' }}</span>
+                <span>{{ isRecovery() ? 'Dispatch Link' : (isSignUp() ? 'Initialize Profile' : 'Authorize') }}</span>
               }
             </button>
           </form>
 
-          <div class="mt-8 text-center border-t border-stone-100 pt-6">
-            <button (click)="toggleMode()" class="text-xs text-stone-500 hover:text-zinc-900 underline underline-offset-4 transition-colors">
-              {{ isSignUp() ? 'Already have an account? Sign In' : 'Need an account? Join Now' }}
-            </button>
+          <div class="mt-8 text-center border-t-4 border-black border-dashed pt-6">
+            @if (isRecovery()) {
+              <button (click)="isRecovery.set(false); isSignUp.set(false); errorMessage.set('');" type="button" class="text-[9px] font-black uppercase tracking-[0.2em] text-stone-500 hover:text-[#FF499E] transition-colors border-b-2 border-transparent hover:border-[#FF499E] pb-1">
+                Return to System Access
+              </button>
+            } @else {
+              <button (click)="toggleMode()" type="button" class="text-[9px] font-black uppercase tracking-[0.2em] text-stone-500 hover:text-[#FF499E] transition-colors border-b-2 border-transparent hover:border-[#FF499E] pb-1">
+                {{ isSignUp() ? 'Already registered? Authenticate here' : 'Need an identity? Register here' }}
+              </button>
+            }
           </div>
         }
       </div>
@@ -92,9 +118,13 @@ import { AuthService } from '../../services/auth.service';
   `,
   styles: [`
     :host { display: block; }
-    .font-noto { font-family: "Noto Serif", serif; }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { 
+      from { opacity: 0; transform: translateY(15px) rotate(-1deg); } 
+      to { opacity: 1; transform: translateY(0) rotate(-0.5deg); } 
+    }
     .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
   `]
 })
 export class LoginModalComponent {
@@ -102,25 +132,36 @@ export class LoginModalComponent {
   private auth = inject(AuthService);
 
   email = signal('');
-  username = signal(''); // New Signal
+  username = signal('');
   password = signal('');
+  
   isSignUp = signal(false);
+  isRecovery = signal(false);
   
   viewState = signal<'idle' | 'loading' | 'success'>('idle');
   errorMessage = signal('');
 
   toggleMode() {
     this.isSignUp.update(v => !v);
+    this.isRecovery.set(false);
+    this.errorMessage.set('');
+    this.viewState.set('idle');
+  }
+
+  toggleRecovery() {
+    this.isRecovery.set(true);
+    this.isSignUp.set(false);
     this.errorMessage.set('');
     this.viewState.set('idle');
   }
 
   async onSubmit() {
-    if (!this.email() || !this.password()) return;
+    // If in recovery mode, we only need email
+    if (!this.email() || (!this.password() && !this.isRecovery())) return;
     
     // Validate username if signing up
     if (this.isSignUp() && !this.username()) {
-      this.errorMessage.set('Please choose a username.');
+      this.errorMessage.set('Please choose a curator handle.');
       return;
     }
 
@@ -128,7 +169,12 @@ export class LoginModalComponent {
     this.errorMessage.set('');
 
     try {
-      if (this.isSignUp()) {
+      if (this.isRecovery()) {
+        // Call recovery method instead of sign-in/sign-up
+        await this.auth.resetPassword(this.email());
+        this.viewState.set('success');
+      } 
+      else if (this.isSignUp()) {
         const data = await this.auth.signUp(this.email(), this.password(), this.username());
         
         if (!data.session) {
@@ -136,16 +182,17 @@ export class LoginModalComponent {
         } else {
           this.close.emit(); // Logged in immediately
         }
-      } else {
+      } 
+      else {
         await this.auth.signInWithPassword(this.email(), this.password());
         this.close.emit();
       }
     } catch (err: any) {
       console.error(err);
       this.viewState.set('idle');
-      // Friendly error if username is taken (Postgres error 23505)
+      // Friendly error if username is taken
       if (err.message?.includes('violates unique constraint')) {
-        this.errorMessage.set('That username is already taken.');
+        this.errorMessage.set('That handle is already taken.');
       } else {
         this.errorMessage.set(err.message || 'Authentication failed.');
       }
