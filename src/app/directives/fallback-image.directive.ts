@@ -8,7 +8,7 @@ export class FallbackImageDirective {
   private el = inject<ElementRef<HTMLImageElement>>(ElementRef);
 
   // Strictly using your local image from the public folder
-  private localFallback = 'tea.PNG';
+  private localFallback = './tea.PNG';
 
   appFallback = input<string>('');
 
