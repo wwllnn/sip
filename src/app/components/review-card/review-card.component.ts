@@ -193,7 +193,7 @@ export class ReviewCardComponent implements OnInit {
     const uId = this.currentUserId();
     
     if (!uId) {
-      alert('You must be logged into your Curator account to save records.');
+      alert('Sign in to your Sip account to like reviews.');
       return;
     }
 

@@ -30,13 +30,13 @@ import { AuthService } from '../../services/auth.service';
             <div class="w-20 h-20 bg-[#FF499E] text-black border-4 border-black rounded-full flex items-center justify-center mx-auto mb-8 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
             </div>
-            <h3 class="text-3xl font-black uppercase tracking-tighter text-black mb-3">Transmission Sent</h3>
+            <h3 class="text-3xl font-black uppercase tracking-tighter text-black mb-3">Check your email</h3>
             <p class="text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-10 leading-relaxed">
-              {{ isRecovery() ? 'Recovery link dispatched to' : 'Access link dispatched to' }} <br>
+              {{ isRecovery() ? 'Password reset link sent to' : 'Confirmation link sent to' }} <br>
               <span class="text-black bg-[#FBCFE8] px-2 py-1 inline-block mt-3 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rotate-1">{{ email() }}</span>
             </p>
             <button (click)="close.emit()" class="w-full bg-black text-white py-4 text-[10px] font-black uppercase tracking-[0.2em] border-4 border-black hover:bg-[#FF499E] hover:text-black transition-colors shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-              Acknowledge
+              Done
             </button>
           </div>
         }
@@ -45,10 +45,10 @@ import { AuthService } from '../../services/auth.service';
         @else {
           <div class="text-center mb-10 mt-2">
             <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none mb-2">
-              {{ isRecovery() ? 'System Recovery' : (isSignUp() ? 'Join Registry' : 'System Access') }}
+              {{ isRecovery() ? 'Reset your password' : (isSignUp() ? 'Create a Sip account' : 'Sign in to Sip') }}
             </h2>
             <span class="text-[10px] font-black uppercase tracking-[0.3em] text-stone-400 bg-stone-100 border-2 border-stone-200 px-3 py-1 inline-block shadow-sm">
-              {{ isRecovery() ? 'Reset Passcode' : (isSignUp() ? 'Establish Identity' : 'Curator Authentication') }}
+              {{ isRecovery() ? 'Reset your Sip password' : (isSignUp() ? 'Join Sip' : 'Use your Sip account') }}
             </span>
           </div>
 
@@ -63,7 +63,7 @@ import { AuthService } from '../../services/auth.service';
             <!-- Username Input (Only for Sign Up) -->
             @if (isSignUp() && !isRecovery()) {
               <div class="flex flex-col gap-2 text-left animate-slide-up">
-                <label class="text-[10px] font-black uppercase tracking-widest text-black">Curator Handle</label>
+                <label class="text-[10px] font-black uppercase tracking-widest text-black">Username</label>
                 <div class="relative flex shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
                   <span class="bg-black text-white border-4 border-black border-r-0 px-4 py-3.5 text-sm font-black flex items-center justify-center">@</span>
                   <input type="text" [(ngModel)]="username" name="username" required placeholder="bobalover99" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border-4 border-black px-4 py-3.5 text-sm font-bold outline-none focus:bg-[#FBCFE8] transition-colors placeholder-stone-400 disabled:opacity-50">
@@ -75,9 +75,9 @@ import { AuthService } from '../../services/auth.service';
             @if (!isRecovery()) {
               <div class="flex flex-col gap-2 text-left animate-slide-up">
                 <div class="flex justify-between items-end">
-                  <label class="text-[10px] font-black uppercase tracking-widest text-black">Passcode</label>
+                  <label class="text-[10px] font-black uppercase tracking-widest text-black">Password</label>
                   @if (!isSignUp()) {
-                    <button type="button" (click)="toggleRecovery()" class="text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-[#FF499E] transition-colors">Forgot Passcode?</button>
+                    <button type="button" (click)="toggleRecovery()" class="text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-[#FF499E] transition-colors">Forgot password?</button>
                   }
                 </div>
                 <input type="password" [(ngModel)]="password" name="password" required minlength="6" placeholder="••••••••" [disabled]="viewState() === 'loading'" class="w-full bg-stone-50 border-4 border-black px-4 py-3.5 text-sm font-bold tracking-[0.2em] outline-none focus:bg-[#FBCFE8] transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] placeholder-stone-400 disabled:opacity-50">
@@ -96,7 +96,7 @@ import { AuthService } from '../../services/auth.service';
                 <span class="w-4 h-4 border-4 border-black border-t-white rounded-full animate-spin"></span>
                 <span>Processing...</span>
               } @else {
-                <span>{{ isRecovery() ? 'Dispatch Link' : (isSignUp() ? 'Initialize Profile' : 'Authorize') }}</span>
+                <span>{{ isRecovery() ? 'Send reset link' : (isSignUp() ? 'Create account' : 'Sign in') }}</span>
               }
             </button>
           </form>
@@ -104,11 +104,11 @@ import { AuthService } from '../../services/auth.service';
           <div class="mt-8 text-center border-t-4 border-black border-dashed pt-6">
             @if (isRecovery()) {
               <button (click)="isRecovery.set(false); isSignUp.set(false); errorMessage.set('');" type="button" class="text-[9px] font-black uppercase tracking-[0.2em] text-stone-500 hover:text-[#FF499E] transition-colors border-b-2 border-transparent hover:border-[#FF499E] pb-1">
-                Return to System Access
+                Back to sign in
               </button>
             } @else {
               <button (click)="toggleMode()" type="button" class="text-[9px] font-black uppercase tracking-[0.2em] text-stone-500 hover:text-[#FF499E] transition-colors border-b-2 border-transparent hover:border-[#FF499E] pb-1">
-                {{ isSignUp() ? 'Already registered? Authenticate here' : 'Need an identity? Register here' }}
+                {{ isSignUp() ? 'Already have an account? Sign in' : 'New to Sip? Create an account' }}
               </button>
             }
           </div>
@@ -161,7 +161,7 @@ export class LoginModalComponent {
     
     // Validate username if signing up
     if (this.isSignUp() && !this.username()) {
-      this.errorMessage.set('Please choose a curator handle.');
+      this.errorMessage.set('Please choose a username.');
       return;
     }
 
@@ -194,7 +194,7 @@ export class LoginModalComponent {
       if (err.message?.includes('violates unique constraint')) {
         this.errorMessage.set('That handle is already taken.');
       } else {
-        this.errorMessage.set(err.message || 'Authentication failed.');
+        this.errorMessage.set(err.message || 'We could not complete your request. Please try again.');
       }
     }
   }

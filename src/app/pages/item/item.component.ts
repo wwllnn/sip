@@ -43,16 +43,16 @@ interface Review {
                   <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
                 </div>
                 <h3 class="text-4xl font-black uppercase tracking-tighter mb-3">Review Added</h3>
-                <p class="font-bold text-stone-500 uppercase text-sm tracking-widest text-center">Entry recorded successfully.</p>
+                <p class="font-bold text-stone-500 uppercase text-sm tracking-widest text-center">Your review has been posted.</p>
               </div>
             }
             
             @else if (!auth.currentUser()) {
               <div class="text-center py-10">
-                <h2 class="text-4xl font-black uppercase tracking-tighter mb-6">Access Restricted</h2>
-                <p class="font-bold text-stone-500 mb-12 text-lg uppercase leading-relaxed text-center">You must be logged into the registry to publish tasting notes.</p>
+                <h2 class="text-4xl font-black uppercase tracking-tighter mb-6">Sign in to write a review</h2>
+                <p class="font-bold text-stone-500 mb-12 text-lg uppercase leading-relaxed text-center">Sign in to your Sip account to share a drink review.</p>
                 <button type="button" (click)="closeReviewModal()" class="w-full bg-black text-white py-5 text-sm font-black uppercase tracking-widest border-2 border-black hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                  Close Terminal
+                  Close
                 </button>
               </div>
             }
@@ -135,10 +135,10 @@ interface Review {
         <div class="flex items-center gap-2 mb-8 pl-1">
           <div class="bg-white px-5 py-2 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] text-[10px] font-black uppercase tracking-widest">
             <a [routerLink]="item()?.cafe_id ? ['/cafe', item()?.cafe_id] : ['/']" class="hover:text-[#FF499E] transition-colors">
-              ← {{ item()?.cafes?.name || 'Archive' }}
+              ← {{ item()?.cafes?.name || 'Drinks' }}
             </a>
             <span class="mx-3 opacity-30">/</span>
-            <span>Record Detail</span>
+            <span>Drink details</span>
           </div>
         </div>
 
@@ -205,7 +205,7 @@ interface Review {
               <div class="flex items-center gap-4">
                 <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none">Latest Reviews</h2>
                 <span class="text-[10px] font-black text-white bg-black border-2 border-black px-3 py-1 uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
-                  {{ itemData.total_reviews }} Entries
+                  {{ itemData.total_reviews }} reviews
                 </span>
               </div>
               
@@ -229,8 +229,8 @@ interface Review {
 
             @if (!itemData.reviews || itemData.reviews.length === 0) {
               <div class="col-span-full py-24 text-center bg-white border-8 border-black border-dashed shadow-[15px_15px_0px_0px_rgba(0,0,0,0.05)]">
-                <p class="text-4xl font-black uppercase tracking-tighter mb-6 opacity-20 text-black font-sans">Registry Empty</p>
-                <p class="text-stone-500 font-bold uppercase text-lg tracking-widest mb-10 italic font-sans">Be the first to record a tasting entry for this archival item.</p>
+                <p class="text-4xl font-black uppercase tracking-tighter mb-6 opacity-20 text-black font-sans">No reviews yet</p>
+                <p class="text-stone-500 font-bold uppercase text-lg tracking-widest mb-10 italic font-sans">Be the first to review this drink.</p>
                 <button (click)="openReviewModal()" class="px-12 py-5 bg-black text-white text-sm font-black uppercase tracking-widest border-4 border-black hover:bg-white hover:text-black transition-all shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
                   Add New Review
                 </button>

@@ -102,7 +102,7 @@ interface Cafe {
           <div class="px-1">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 relative border-b-4 border-black pb-4">
               <div class="flex items-center gap-4">
-                <h2 class="text-3xl font-black uppercase tracking-tighter text-black leading-none">Catalog Records</h2>
+                <h2 class="text-3xl font-black uppercase tracking-tighter text-black leading-none">Drink menu</h2>
                 <span class="text-[10px] font-black text-white bg-black border-2 border-black px-2 py-0.5 uppercase tracking-widest shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                   {{ cafeData.menu_items?.length || 0 }} Items
                 </span>
@@ -144,8 +144,8 @@ interface Cafe {
             <div class="w-16 h-16 bg-stone-100 border-2 border-black flex items-center justify-center mx-auto mb-6 text-stone-400">
                <span class="text-3xl font-black">?</span>
             </div>
-            <h2 class="text-3xl font-black uppercase tracking-tighter mb-4 text-zinc-900">Record Not Found</h2>
-            <p class="text-stone-500 italic mb-10 max-w-sm font-bold text-lg">The requested archive could not be located on the directory board.</p>
+            <h2 class="text-3xl font-black uppercase tracking-tighter mb-4 text-zinc-900">Cafe not found</h2>
+            <p class="text-stone-500 italic mb-10 max-w-sm font-bold text-lg">We could not find this cafe.</p>
             <a routerLink="/" class="px-8 py-3 bg-black text-white text-[10px] font-black uppercase tracking-[0.2em] border-2 border-black hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_0px_#000]">Return to Index</a>
           </div>
         </div>

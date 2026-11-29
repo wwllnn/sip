@@ -15,16 +15,16 @@ import { AuthService } from '../../services/auth.service';
            <!-- Tape Decor -->
            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-8 bg-black/10 border-2 border-black border-dashed rotate-2 z-[-1]"></div>
            
-           <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none mb-2 text-center mt-2">New Passcode</h2>
-           <p class="text-[10px] font-black uppercase tracking-widest text-stone-400 text-center mb-8 bg-stone-100 border-2 border-stone-200 px-3 py-1 mx-auto w-fit shadow-sm">Secure your archive access</p>
+           <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none mb-2 text-center mt-2">New Password</h2>
+           <p class="text-[10px] font-black uppercase tracking-widest text-stone-400 text-center mb-8 bg-stone-100 border-2 border-stone-200 px-3 py-1 mx-auto w-fit shadow-sm">Choose a new password for your Sip account</p>
            
            @if (isSuccess()) {
               <div class="bg-[#FF499E] border-4 border-black p-8 text-black text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] animate-fade-in rotate-1">
                 <div class="w-12 h-12 bg-white border-4 border-black rounded-full flex items-center justify-center mx-auto mb-4">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                 </div>
-                <h3 class="font-black uppercase tracking-widest text-lg mb-2 leading-none">Passcode Updated</h3>
-                <p class="text-[10px] font-bold uppercase tracking-widest mb-6">Your identity has been secured.</p>
+                <h3 class="font-black uppercase tracking-widest text-lg mb-2 leading-none">Password Updated</h3>
+                <p class="text-[10px] font-bold uppercase tracking-widest mb-6">Your Sip password has been updated.</p>
                 
                 <button routerLink="/" class="bg-black text-white px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] border-2 border-black hover:bg-white hover:text-black transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none w-full">
                   Return to Feed
@@ -34,7 +34,7 @@ import { AuthService } from '../../services/auth.service';
              <form (ngSubmit)="onSubmit()" class="flex flex-col gap-6">
                 
                 <div class="flex flex-col gap-2 text-left">
-                  <label class="text-[10px] font-black uppercase tracking-widest text-black">New Passcode</label>
+                  <label class="text-[10px] font-black uppercase tracking-widest text-black">New Password</label>
                   <input type="password" [(ngModel)]="newPassword" name="newPassword" required minlength="6" placeholder="••••••••" [disabled]="isLoading()" class="w-full bg-stone-50 border-4 border-black px-4 py-3.5 text-sm font-bold tracking-[0.2em] outline-none focus:bg-[#FBCFE8] transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] placeholder-stone-400 disabled:opacity-50">
                 </div>
 
@@ -49,7 +49,7 @@ import { AuthService } from '../../services/auth.service';
                     <span class="w-4 h-4 border-4 border-black border-t-white rounded-full animate-spin"></span>
                     <span>Encrypting...</span>
                   } @else {
-                    <span>Update Passcode</span>
+                    <span>Update Password</span>
                   }
                 </button>
              </form>
@@ -89,7 +89,7 @@ export class UpdatePasswordComponent {
       this.isSuccess.set(true);
     } catch (err: any) {
       console.error(err);
-      this.errorMessage.set(err.message || 'Failed to update passcode. The recovery link may have expired.');
+      this.errorMessage.set(err.message || 'Failed to update password. The recovery link may have expired.');
     } finally {
       this.isLoading.set(false);
     }

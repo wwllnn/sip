@@ -69,8 +69,8 @@ interface ProfileData {
           
           <div class="relative bg-white w-full max-w-md p-8 shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] border-4 border-black animate-slide-up max-h-[90vh] overflow-y-auto">
             <div class="text-center mb-8">
-              <h2 class="text-3xl font-black uppercase tracking-tighter">Journal Entry</h2>
-              <p class="text-stone-500 text-[10px] font-black uppercase tracking-widest mt-1">Update Curator Identity</p>
+              <h2 class="text-3xl font-black uppercase tracking-tighter">Edit profile</h2>
+              <p class="text-stone-500 text-[10px] font-black uppercase tracking-widest mt-1">Update your Sip profile</p>
             </div>
 
             <form (ngSubmit)="saveProfileChanges()" class="flex flex-col gap-5">
@@ -172,7 +172,7 @@ interface ProfileData {
 
                 <div class="bg-[#FAF9F6] border-2 border-black p-4 mb-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
                   <p class="text-black text-base sm:text-lg font-bold leading-relaxed italic">
-                    "{{ user.profile.bio || 'Establishing archival notes in the national directory.' }}"
+                    "{{ user.profile.bio || 'Sharing favorite drinks on Sip.' }}"
                   </p>
                 </div>
 
@@ -186,11 +186,11 @@ interface ProfileData {
                     <span class="text-3xl font-black group-hover/stat:text-stone-500 transition-colors">{{ user.profile.following_count || 0 }}</span>
                   </div>
                   <div class="flex flex-col">
-                    <span class="text-[9px] font-black uppercase tracking-widest text-stone-400 mb-0.5">Records</span>
+                    <span class="text-[9px] font-black uppercase tracking-widest text-stone-400 mb-0.5">Reviews</span>
                     <span class="text-3xl font-black">{{ user.reviews?.length || 0 }}</span>
                   </div>
                   <div class="flex flex-col hidden sm:flex">
-                    <span class="text-[9px] font-black uppercase tracking-widest text-stone-400 mb-0.5">Registry</span>
+                    <span class="text-[9px] font-black uppercase tracking-widest text-stone-400 mb-0.5">Reviews</span>
                     <span class="text-3xl font-black uppercase">USA</span>
                   </div>
                 </div>
@@ -223,7 +223,7 @@ interface ProfileData {
                       }
                     } @else {
                       <div class="flex-grow flex items-center justify-center border-2 border-white/10 border-dashed">
-                         <span class="font-black uppercase text-[9px] tracking-[0.2em] text-stone-600">Archive Void</span>
+                         <span class="font-black uppercase text-[9px] tracking-[0.2em] text-stone-600">No favorites yet</span>
                       </div>
                     }
                   </div>
@@ -269,7 +269,7 @@ interface ProfileData {
             @if (!user.reviews || user.reviews?.length === 0) {
               <div class="py-20 text-center bg-white border-4 border-black border-dashed shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] max-w-2xl mx-auto">
                 <span class="text-5xl block mb-4 leading-none uppercase font-black opacity-10">Feed Empty</span>
-                <p class="text-lg text-black font-bold uppercase tracking-tight mb-6">No records found.</p>
+                <p class="text-lg text-black font-bold uppercase tracking-tight mb-6">No reviews yet.</p>
                 @if (isOwnProfile()) {
                   <button class="px-6 py-2.5 bg-black text-white text-[10px] font-black uppercase tracking-widest border-2 border-black hover:bg-[#FAF9F6] hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" routerLink="/">
                     Begin Curating
@@ -283,7 +283,7 @@ interface ProfileData {
         <!-- ERROR STATE -->
         @if (!loading() && !userData()) {
           <div class="h-[60vh] flex flex-col items-center justify-center text-center p-6">
-            <h2 class="text-3xl font-black uppercase tracking-tighter mb-4">Void Entry</h2>
+            <h2 class="text-3xl font-black uppercase tracking-tighter mb-4">No results</h2>
             <p class="text-stone-500 italic mb-8">The requested review could not be located.</p>
             <a routerLink="/" class="px-6 py-2 bg-black text-white text-[9px] font-black uppercase tracking-widest border-2 border-black hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">Return to Feed</a>
           </div>

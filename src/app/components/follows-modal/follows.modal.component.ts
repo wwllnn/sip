@@ -79,7 +79,7 @@ import { FallbackImageDirective } from '../../directives/fallback-image.directiv
             </div>
           } @else if (users().length === 0) {
             <div class="py-10 text-center border-2 border-dashed border-stone-300">
-              <p class="text-xs font-black uppercase tracking-widest text-stone-400">No matching curators found.</p>
+              <p class="text-xs font-black uppercase tracking-widest text-stone-400">No matching people found.</p>
             </div>
           }
 

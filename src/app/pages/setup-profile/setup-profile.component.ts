@@ -16,7 +16,7 @@ import { AuthService } from '../../services/auth.service';
         <div class="text-center mb-10">
           <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-400 block mb-3">Onboarding</span>
           <h1 class="text-3xl font-bold text-zinc-900 mb-2">Claim Your Handle</h1>
-          <p class="text-stone-500 italic text-sm">Choose a unique identity to start sharing.</p>
+          <p class="text-stone-500 italic text-sm">Choose a username to start sharing reviews.</p>
         </div>
 
         <form (ngSubmit)="onSubmit()" class="flex flex-col gap-6">

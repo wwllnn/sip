@@ -26,8 +26,8 @@ interface FavoriteItem {
         <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-8 bg-black/10 border-2 border-black border-dashed rotate-2 z-[-1]"></div>
 
         <div class="text-center mb-8">
-          <h2 class="text-3xl font-black uppercase tracking-tighter text-black leading-none">Record Obsessions</h2>
-          <p class="text-stone-500 text-[10px] font-black uppercase tracking-widest mt-2">Archive your top 3 definitive pours.</p>
+          <h2 class="text-3xl font-black uppercase tracking-tighter text-black leading-none">Favorite drinks</h2>
+          <p class="text-stone-500 text-[10px] font-black uppercase tracking-widest mt-2">Choose your top 3 favorite drinks.</p>
         </div>
 
         <form (ngSubmit)="saveFavChanges()" class="flex flex-col gap-6">
@@ -58,7 +58,7 @@ interface FavoriteItem {
               @for (empty of [].constructor(3 - selectedFavs().length); track $index) {
                 <div class="border-2 border-black border-dashed p-4 flex items-center gap-4 opacity-20 italic">
                   <span class="w-6 h-6 border-2 border-black rounded-full flex items-center justify-center text-[10px] font-black tracking-widest">?</span>
-                  <span class="text-[10px] font-black uppercase tracking-widest">Awaiting Entry...</span>
+                  <span class="text-[10px] font-black uppercase tracking-widest">Choose a drink...</span>
                 </div>
               }
             </div>
@@ -95,7 +95,7 @@ interface FavoriteItem {
                   </div>
                 } @else if (hasSearched() && favSearch().length > 0) {
                   <div class="mt-2 p-4 bg-stone-50 border-2 border-black border-dashed text-center">
-                    <span class="text-[10px] font-black uppercase tracking-widest text-stone-500">No matching records found.</span>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-stone-500">No matching drinks found.</span>
                   </div>
                 }
               </div>
@@ -108,7 +108,7 @@ interface FavoriteItem {
               Cancel
             </button>
             <button type="submit" [disabled]="loading() || selectedFavs().length === 0" class="flex-1 bg-black text-white py-3 text-[10px] font-black uppercase tracking-[0.2em] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-30 disabled:translate-0 disabled:shadow-none">
-              {{ loading() ? 'Updating...' : 'Confirm Entry' }}
+              {{ loading() ? 'Updating...' : 'Save favorites' }}
             </button>
           </div>
         </form>

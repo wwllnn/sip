@@ -24,7 +24,7 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
               ← Return to Board
             </button>
             <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tighter text-black leading-[0.8]">
-              Archive Search: <span class="bg-[#FF499E] text-white px-3 inline-block shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">{{ currentTerm() }}</span>
+              Search results: <span class="bg-[#FF499E] text-white px-3 inline-block shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">{{ currentTerm() }}</span>
             </h1> 
           </div>
 
@@ -60,8 +60,8 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
             } @else {
               <!-- EMPTY STATE -->
               <div class="py-20 text-center bg-white border-4 border-black border-dashed shadow-[10px_10px_0px_0px_rgba(0,0,0,0.05)]">
-                <span class="text-5xl font-black uppercase tracking-tighter opacity-10 block mb-2">Void Entry</span>
-                <p class="text-stone-500 font-bold uppercase tracking-widest text-sm">No {{ currentType() === 'items' ? 'records' : 'curators' }} found matching that query.</p>
+                <span class="text-5xl font-black uppercase tracking-tighter opacity-10 block mb-2">No results</span>
+                <p class="text-stone-500 font-bold uppercase tracking-widest text-sm">No {{ currentType() === 'items' ? 'drinks' : 'people' }} found matching that query.</p>
               </div>
             }
           </div>
@@ -71,26 +71,8 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
         @if (!isSearching() && !auth.currentUser() && !loading()) {
           <div class="relative pt-10 pb-24 animate-fade-in-up">
             
-            <!-- Marquee Background Tape (Diagonal) -->
-            <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[120vw] bg-black border-y-4 border-black rotate-[-2deg] z-0 shadow-[10px_10px_0_0_#FF499E]">
-              <div class="flex w-[200%] animate-marquee py-3">
-                <span class="text-2xl font-black uppercase tracking-[0.3em] text-white whitespace-nowrap">
-                  BOBA // TEA // COFFEE // MATCHA // BOBA  // TEA // COFFEE // MATCHA // 
-                </span>
-              </div>
-            </div>
-
-            <!-- Secondary Marquee Tape -->
-            <div class="absolute top-44 left-1/2 -translate-x-1/2 w-[120vw] bg-yellow-400 border-y-4 border-black rotate-[3deg] z-0 shadow-[6px_6px_0_0_rgba(0,0,0,1)]">
-              <div class="flex w-[200%] animate-marquee-reverse py-2">
-                <span class="text-lg font-black uppercase tracking-[0.3em] text-black whitespace-nowrap">
-                  DOCUMENT EVERY POUR // LOG YOUR FAVORITES // RANK LOCAL SPOTS // DOCUMENT EVERY POUR // LOG YOUR FAVORITES // RANK LOCAL SPOTS // 
-                </span>
-              </div>
-            </div>
-
             <!-- Giant Hero Text -->
-            <div class="relative z-10 text-center mt-28 sm:mt-40 mb-32">
+            <div class="relative z-10 text-center mt-6 sm:mt-10 mb-20 sm:mb-24">
               <h1 class="text-6xl sm:text-8xl md:text-[9rem] font-black uppercase tracking-tighter leading-[0.85] text-white outline-text drop-shadow-[10px_10px_0_#000] hover:text-[#FF499E] transition-colors duration-500 cursor-default">
                 Sip.<br>Record.<br>Repeat.
               </h1>
@@ -124,7 +106,7 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
                 <span class="text-black font-black text-2xl">★</span>
               </div>
               
-              <h2 class="text-4xl sm:text-5xl font-black uppercase tracking-tighter mb-4">Establish Identity</h2>
+              <h2 class="text-4xl sm:text-5xl font-black uppercase tracking-tighter mb-4">Join Sip</h2>
               <p class="font-bold text-stone-400 text-lg sm:text-xl italic mb-10 leading-relaxed max-w-xl mx-auto">
                 Start building your profile and share your favorite drinks.
               </p>
@@ -146,7 +128,7 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
               <div class="border-b-4 border-black pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                   <h2 class="text-4xl font-black uppercase tracking-tighter text-black leading-none">The Feed</h2>
-                  <p class="text-[9px] font-black uppercase tracking-[0.2em] text-stone-500 mt-1">Live Registry Updates // USA</p>
+                  <p class="text-[9px] font-black uppercase tracking-[0.2em] text-stone-500 mt-1">Recent drink reviews</p>
                 </div>
 
                 <!-- FEED TOGGLE SWITCH -->
@@ -190,20 +172,20 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
                   </div>
                 } @else if (!hasMore()) {
                   <div class="py-8 text-center text-[10px] font-black uppercase tracking-widest text-stone-400 border-t-2 border-stone-200 border-dashed">
-                    End of Archive
+                    You are all caught up
                   </div>
                 }
 
               } @else {
                 <!-- EMPTY STATE -->
                 <div class="py-16 border-4 border-black border-dashed bg-white text-center shadow-[10px_10px_0px_0px_rgba(0,0,0,0.05)] flex flex-col items-center justify-center">
-                  <span class="text-4xl font-black uppercase tracking-tighter opacity-20 leading-none">Archive Quiet</span>
+                  <span class="text-4xl font-black uppercase tracking-tighter opacity-20 leading-none">No reviews yet</span>
                   <p class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mt-3">
-                    {{ feedMode() === 'following' ? "Curators you follow haven't posted recently." : "No recent records found in the directory." }}
+                    {{ feedMode() === 'following' ? "People you follow haven't posted recently." : "No recent reviews yet." }}
                   </p>
                   @if (feedMode() === 'following') {
                     <button (click)="setFeedMode('global')" class="mt-6 text-[9px] font-black bg-black text-white px-4 py-2 uppercase tracking-widest border-2 border-black hover:bg-stone-800 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                      Explore Global Archive
+                      Explore all reviews
                     </button>
                   }
                 </div>
@@ -268,19 +250,6 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
     }
     .animate-fade-in-up { animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     
-    /* NEO-BRUTALIST ANIMATIONS */
-    @keyframes marquee {
-      0% { transform: translateX(120vw); }
-      100% { transform: translateX(-100%); }
-    }
-    .animate-marquee { animation: marquee 25s linear infinite; }
-    
-    @keyframes marquee-reverse {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(120vw); }
-    }
-    .animate-marquee-reverse { animation: marquee-reverse 20s linear infinite; }
-
     @keyframes float {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-12px); }

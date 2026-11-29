@@ -67,7 +67,7 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
             <div class="flex items-center border-r-4 border-black bg-stone-50 px-4 shrink-0">
               <select [(ngModel)]="searchType" class="bg-transparent text-xs font-black uppercase tracking-widest text-black focus:outline-none cursor-pointer py-3 outline-none">
                 <option value="items">Drinks</option>
-                <option value="users">Curators</option>
+                <option value="users">People</option>
               </select>
             </div>
             
@@ -78,7 +78,7 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
                 [(ngModel)]="searchTerm" 
                 (keyup.enter)="triggerSearch()" 
                 class="w-full bg-transparent text-sm font-bold uppercase tracking-tight placeholder-stone-300 focus:outline-none" 
-                [placeholder]="searchType === 'items' ? 'Search records...' : 'Find identity...'"
+                [placeholder]="searchType === 'items' ? 'Search drinks...' : 'Search people...'"
               >
             </div>
             
@@ -152,16 +152,16 @@ import { LoginModalComponent } from './components/login-modal/login-modal.compon
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-12 text-[10px] font-black uppercase tracking-[0.2em]">
             <div class="flex flex-col gap-4">
               <span class="text-stone-500 uppercase tracking-widest">Directory</span>
-              <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Archive</a>
+              <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Drinks</a>
               <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Map Update</a>
             </div>
             <div class="flex flex-col gap-4">
-              <span class="text-stone-500 uppercase tracking-widest">Identity</span>
-              <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Registry</a>
-              <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Curators</a>
+              <span class="text-stone-500 uppercase tracking-widest">Community</span>
+              <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Reviews</a>
+              <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">People</a>
             </div>
             <div class="flex flex-col gap-4">
-              <span class="text-stone-500 uppercase tracking-widest">System</span>
+              <span class="text-stone-500 uppercase tracking-widest">About Sip</span>
               <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Legal</a>
               <a href="#" class="hover:text-[#FF499E] transition-colors text-decoration-none text-white">Contact</a>
             </div>
@@ -245,7 +245,7 @@ export class App implements OnInit {
   }
 
   getDisplayName(): string {
-    return this.auth.profile()?.username || this.auth.currentUser()?.email?.split('@')[0] || 'Curator';
+    return this.auth.profile()?.username || this.auth.currentUser()?.email?.split('@')[0] || 'Member';
   }
 
   getProfileLink(): string[] {
