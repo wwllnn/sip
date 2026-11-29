@@ -1,5 +1,25 @@
 # Sip
 
+## GitHub Pages deployment
+
+The `.github/workflows/deploy-pages.yml` workflow builds the Angular app and
+publishes `dist/sip/browser` when changes are pushed to `main`.
+
+In the repository's **Settings → Pages → Build and deployment**, select
+**GitHub Actions** as the source. Publishing the source branch directly renders
+this README instead of running Angular.
+
+The site URL is https://wwllnn.github.io/sip/. The workflow sets the Angular base
+path to `/sip/` and copies the entry page to `404.html` so direct links to app
+routes can load. GitHub Pages still returns HTTP 404 for these fallback requests.
+
+To check the production build locally:
+
+```bash
+npm ci
+npm run build -- --base-href /sip/
+```
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.1.
 
 ## Development server
